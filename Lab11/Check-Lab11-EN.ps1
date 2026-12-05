@@ -1,4 +1,4 @@
-# English launcher (same architecture as LAB07 and LAB08).
+# English launcher
 $Lang = 'EN'
 try {
     Invoke-RestMethod `

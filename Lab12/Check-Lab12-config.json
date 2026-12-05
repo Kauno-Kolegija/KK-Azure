@@ -1,0 +1,162 @@
+{
+  "LabName": {
+    "LT": "LAB 12: Azure Kubernetes Service (AKS), ACR ir Helm",
+    "EN": "LAB 12: Azure Kubernetes Service (AKS), ACR and Helm"
+  },
+  "ResourceGroupPattern": "^RG-LAB12-.+$",
+  "DeploymentName": "lab12",
+  "ApplicationName": "lab12-web",
+  "Repository": "lab12-web",
+  "RequiredTags": [
+    "v1",
+    "v2"
+  ],
+  "ExpectedTag": "v2",
+  "TargetCpu": 50,
+  "Dev": {
+    "Key": "Dev",
+    "Namespace": "lab12-dev",
+    "Release": "lab12-dev",
+    "ServiceType": "ClusterIP",
+    "Min": 1,
+    "Max": 2,
+    "AppVersion": "DEV-V2",
+    "Color": "#2563eb"
+  },
+  "Prod": {
+    "Key": "Prod",
+    "Namespace": "lab12-prod",
+    "Release": "lab12-prod",
+    "ServiceType": "LoadBalancer",
+    "Min": 2,
+    "Max": 5,
+    "AppVersion": "PROD-V2",
+    "Color": "#0f766e"
+  },
+  "Upgrade": {
+    "Min": 2,
+    "Max": 3
+  },
+  "Checks": {
+    "ResourceGroup": {
+      "LT": "Resursų grupė",
+      "EN": "Resource group"
+    },
+    "Bicep": {
+      "LT": "Bicep diegimas",
+      "EN": "Bicep deployment"
+    },
+    "AKS": {
+      "LT": "AKS klasteris",
+      "EN": "AKS cluster"
+    },
+    "ACR": {
+      "LT": "ACR registras",
+      "EN": "ACR registry"
+    },
+    "Images": {
+      "LT": "ACR atvaizdai V1 ir V2",
+      "EN": "ACR images V1 and V2"
+    },
+    "AcrPull": {
+      "LT": "AKS kubelet AcrPull",
+      "EN": "AKS kubelet AcrPull"
+    },
+    "Network": {
+      "LT": "AKS tinklas",
+      "EN": "AKS network"
+    },
+    "Nodes": {
+      "LT": "Node būsena ir versija",
+      "EN": "Node status and version"
+    },
+    "Upgrade": {
+      "LT": "Kubernetes atnaujinimas",
+      "EN": "Kubernetes upgrade"
+    },
+    "ClientSkew": {
+      "LT": "kubectl versijų suderinamumas",
+      "EN": "kubectl version skew"
+    },
+    "DevRelease": {
+      "LT": "DEV Helm Release",
+      "EN": "DEV Helm release"
+    },
+    "DevPods": {
+      "LT": "DEV Deployment ir Pod",
+      "EN": "DEV Deployment and pods"
+    },
+    "DevImage": {
+      "LT": "DEV Docker atvaizdas",
+      "EN": "DEV container image"
+    },
+    "DevApp": {
+      "LT": "DEV aplikacijos konfigūracija",
+      "EN": "DEV application configuration"
+    },
+    "DevService": {
+      "LT": "DEV Service ir EndpointSlice",
+      "EN": "DEV Service and endpoints"
+    },
+    "DevHPA": {
+      "LT": "DEV HPA",
+      "EN": "DEV HPA"
+    },
+    "ProdRelease": {
+      "LT": "PROD Helm Release",
+      "EN": "PROD Helm release"
+    },
+    "ProdPods": {
+      "LT": "PROD Deployment ir Pod",
+      "EN": "PROD Deployment and pods"
+    },
+    "ProdImage": {
+      "LT": "PROD Docker atvaizdas",
+      "EN": "PROD container image"
+    },
+    "ProdApp": {
+      "LT": "PROD aplikacijos konfigūracija",
+      "EN": "PROD application configuration"
+    },
+    "ProdService": {
+      "LT": "PROD Service ir EndpointSlice",
+      "EN": "PROD Service and endpoints"
+    },
+    "ProdHPA": {
+      "LT": "PROD HPA",
+      "EN": "PROD HPA"
+    },
+    "DevUpgrade": {
+      "LT": "DEV Helm Upgrade istorija",
+      "EN": "DEV Helm upgrade history"
+    },
+    "DevRollback": {
+      "LT": "DEV Helm Rollback į reviziją 1",
+      "EN": "DEV Helm rollback to revision 1"
+    },
+    "ProdHistory": {
+      "LT": "PROD Helm istorija",
+      "EN": "PROD Helm history"
+    },
+    "SharedChart": {
+      "LT": "DEV / PROD bendras atvaizdas",
+      "EN": "DEV / PROD shared image"
+    },
+    "ProdHttp": {
+      "LT": "PROD HTTP veikimas",
+      "EN": "PROD HTTP health"
+    },
+    "Legacy": {
+      "LT": "Pirminė lab12 aplikacija",
+      "EN": "Original lab12 application"
+    },
+    "Manual": {
+      "LT": "Rankiniu būdu vertinami etapai",
+      "EN": "Manual evidence"
+    },
+    "General": {
+      "LT": "Patikros vykdymas",
+      "EN": "Checker execution"
+    }
+  }
+}
