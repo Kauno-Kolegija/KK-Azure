@@ -1,5 +1,5 @@
 # ============================================================
-# LAB 12 CHECKER - AKS / ACR / HELM (compact edition 1.1)
+# LAB 12 CHECKER - AKS / ACR / HELM (compact edition 1.2)
 # Azure Cloud Shell PowerShell 7. Read-only cloud checks.
 # ============================================================
 & {
@@ -73,7 +73,7 @@
         # Compare lab parameters only; do not display full Helm values.
         ($A.image.repository -ceq $B.image.repository) -and ($A.image.tag -ceq $B.image.tag) -and
         ($A.app.owner -ceq $B.app.owner) -and ($A.app.title -ceq $B.app.title) -and
-        ($A.app.version -ceq $B.app.version) -and ($A.app.color -ceq $B.app.color) -and
+        ($A.app.color -ceq $B.app.color) -and
         ($A.hpa.minReplicas -eq $B.hpa.minReplicas) -and ($A.hpa.maxReplicas -eq $B.hpa.maxReplicas) -and
         ($A.hpa.targetCpu -eq $B.hpa.targetCpu) -and ($A.service.type -ceq $B.service.type)
     }
@@ -84,7 +84,7 @@
     $setup = [pscustomobject]@{
         Messages = $messages; StudentEmail = [string]$account.user.name
         HeaderTitle = "$($globalCfg.KaunoKolegija) | $($globalCfg.ModuleName.$language)"
-        ScriptVersion = "LAB12 1.1 / $(Get-ScriptVersion)"
+        ScriptVersion = "LAB12 1.2 / $(Get-ScriptVersion)"
     }
     Write-Host (T 'Vykdomos LAB12 patikros...' 'Running LAB12 checks...') -ForegroundColor Yellow
     $kubeFile = $null; $deployment = $null; $aks = $null; $acr = $null; $expectedImage = ''
@@ -173,7 +173,7 @@
                 $svc = KubeJson @('get','service',$cfg.ApplicationName,'-n',$ns)
                 $hpa = KubeJson @('get','hpa',$cfg.ApplicationName,'-n',$ns)
                 $container = $d.spec.template.spec.containers | Where-Object name -eq $cfg.ApplicationName | Select-Object -First 1
-                $owner = EnvValue $container 'APP_OWNER'; $appVersion = EnvValue $container 'APP_VERSION'; $color = EnvValue $container 'APP_COLOR'
+                $owner = EnvValue $container 'APP_OWNER'; $title = EnvValue $container 'APP_TITLE'; $color = EnvValue $container 'APP_COLOR'
                 $readyPods = @($pods | Where-Object { $_.status.phase -eq 'Running' -and @($_.status.conditions | Where-Object { $_.type -eq 'Ready' -and $_.status -eq 'True' }).Count })
                 $desired = [int]$d.spec.replicas
                 $imageOK = $expectedImage -and $container.image -ceq $expectedImage -and $pods.Count -gt 0
@@ -189,7 +189,7 @@
                 if ($latest.status -ne 'deployed' -or $d.metadata.annotations.'meta.helm.sh/release-name' -ne $release -or $d.metadata.annotations.'meta.helm.sh/release-namespace' -ne $ns) { $issues += 'Helm Release' }
                 if ($desired -lt $EnvCfg.Min -or $desired -gt $EnvCfg.Max -or $readyPods.Count -ne $desired -or [int]$d.status.availableReplicas -ne $desired) { $issues += 'Deployment/Pod' }
                 if ($expectedImage -and -not $imageOK) { $issues += 'Image' }
-                if ($appVersion -ne $EnvCfg.AppVersion -or $color -ne $EnvCfg.Color) { $issues += 'App config' }
+                if ($title -ne $EnvCfg.Title -or $color -ne $EnvCfg.Color) { $issues += 'App config' }
                 if ($svc.spec.type -ne $EnvCfg.ServiceType -or -not $publicOK) { $issues += 'Service' }
                 if ($hpa.spec.minReplicas -ne $EnvCfg.Min -or $hpa.spec.maxReplicas -ne $EnvCfg.Max -or $metric.resource.target.type -ne 'Utilization' -or $metric.resource.target.averageUtilization -ne $cfg.TargetCpu -or $hpa.spec.scaleTargetRef.kind -ne 'Deployment' -or $hpa.spec.scaleTargetRef.name -ne $cfg.ApplicationName) { $issues += 'HPA' }
                 $tag = if ($container.image) { ([string]$container.image -split ':')[-1] } else { '?' }
@@ -217,12 +217,12 @@
                     $restored = SameValues $first $current
                     foreach ($u in ($upgrades | Sort-Object { [int]$_.revision } -Descending)) {
                         $previous = HelmJson @('get','values',$dev.Release,'-n',$dev.Namespace,'--revision',([string]$u.revision),'--all')
-                        if ($previous.image.repository -ceq $first.image.repository -and $previous.image.tag -ceq $first.image.tag -and $previous.app.version -cne $first.app.version -and $previous.app.color -cne $first.app.color) { $changed = $true; break }
+                        if ($previous.image.repository -ceq $first.image.repository -and $previous.image.tag -ceq $first.image.tag -and $previous.app.color -cne $first.app.color) { $changed = $true; break }
                     }
                 }
                 $pass = $rollback -and $restored -and $changed
                 $detail = "rev=$($dev.Latest.revision); $($dev.Latest.description)"
-                if (-not $changed) { $detail += '; ' + (T 'DEV versijos ir spalvos pakeitimas nepatvirtintas' 'DEV version and color change not verified') }
+                if (-not $changed) { $detail += '; ' + (T 'DEV spalvos pakeitimas nepatvirtintas' 'DEV color change not verified') }
                 if (-not $restored) { $detail += '; ' + (T 'pradinė konfigūracija nepatvirtinta' 'initial configuration not verified') }
                 Report 'HelmHistory' (Verdict $pass) $detail
             } catch { Unavailable 'HelmHistory' (T 'Nepavyko nuskaityti Helm istorijos' 'Could not read Helm history') }
@@ -245,8 +245,8 @@
                 $health = Invoke-RestMethod "$url/healthz" -TimeoutSec 10 -ErrorAction Stop -MaximumRedirection 0
                 $info = Invoke-RestMethod "$url/api/info" -TimeoutSec 10 -ErrorAction Stop -MaximumRedirection 0
                 $names = @($prod.Pods | ForEach-Object { $_.metadata.name })
-                $liveOK = [string]$health -eq 'ok' -and $info.version -eq $cfg.Prod.AppVersion -and $info.podName -cin $names
-                Report 'ProdHttp' (Verdict $liveOK) "HTTP; $ip; $($info.version)"
+                $liveOK = [string]$health -eq 'ok' -and $info.imageTag -ceq $cfg.ExpectedTag -and $info.namespace -ceq $cfg.Prod.Namespace -and $info.title -ceq $cfg.Prod.Title -and $info.color -ceq $cfg.Prod.Color -and $info.podName -cin $names
+                Report 'ProdHttp' (Verdict $liveOK) "HTTP; $ip; image=$($info.imageTag); $($info.namespace)"
             } catch { Unavailable 'ProdHttp' (T 'Nepavyko pasiekti PROD svetainės' 'PROD website unavailable') }
         } else { Report 'ProdHttp' 'WARNING' (T 'Nėra patvirtinto PROD viešojo IP' 'No verified PROD public IP') }
     } catch { Report 'General' 'WARNING' $_.Exception.Message }

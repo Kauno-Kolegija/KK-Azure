@@ -20,8 +20,8 @@
     "ServiceType": "ClusterIP",
     "Min": 1,
     "Max": 2,
-    "AppVersion": "DEV-V2",
-    "Color": "#2563eb"
+    "Color": "#2563eb",
+    "Title": "LAB12 - Development"
   },
   "Prod": {
     "Key": "Prod",
@@ -30,8 +30,8 @@
     "ServiceType": "LoadBalancer",
     "Min": 2,
     "Max": 5,
-    "AppVersion": "PROD-V2",
-    "Color": "#0f766e"
+    "Color": "#0f766e",
+    "Title": "LAB12 - Production"
   },
   "Checks": {
     "ResourceGroup": {
